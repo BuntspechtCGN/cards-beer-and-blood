@@ -1999,7 +1999,7 @@ class Combat_ extends WS{
       const it=e.view.intent,m=e.intent;
       it.c.setVisible(!e.dead&&!!m);
       if(m&&!e.dead){setIntentIcon(it,m.intent);const id=c.intentDmg(e);
-        it.t.setText(m.intent==='sleep'?'Zzz':m.intent==='stun'?'@_@':m.intent==='escape'?'Flucht!':m.intent==='unknown'?'?':id?(id.h>1?`${id.d}×${id.h}`:String(id.d)):'');
+        it.t.setText(m.intent==='sleep'?'Zzz':m.intent==='stun'?'@_@':m.intent==='escape'?'Flucht!':m.intent==='unknown'?'?':id?(id.h>1?`${id.h}×${id.d}`:String(id.d)):'');
         it.t.setX(['sleep','stun','escape','unknown'].includes(m.intent)?-10:22)}
     }
     this.orbT.setText(`${c.energy}/${c.maxEnergy}`);
