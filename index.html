@@ -924,6 +924,7 @@ function genMap(shopMul=1){
   return{W,H,nodes};
 }
 
+const GAME_VERSION='1.0.1';
 // ===== UI-Helfer =====
 function sf0(o){if(o.setScrollFactor)o.setScrollFactor(0);if(o.list)o.list.forEach(sf0);return o}
 // Ausrichtung: Querformat 1280×720, Hochformat 720×1280
@@ -1352,7 +1353,7 @@ function pauseMenu(s){
   const ct=s.add.container(0,0).setDepth(6000);s._pause=ct;
   const inCombat=s.scene.key==='Combat';if(inCombat){s.time.paused=true}
   const onTitle=s.scene.key==='Title';
-  const items=9+(inRun?1:0)+(FS.can()?1:0),ST=Math.min(68,Math.floor((GH-170)/items)),BH=Math.min(56,ST-6),h=150+items*ST;
+  const items=8+(inRun?1:0)+(FS.can()?1:0),ST=Math.min(68,Math.floor((GH-204)/items)),BH=Math.min(56,ST-6),h=150+items*ST+34;
   const top=GH/2-h/2;
   ct.add(s.add.rectangle(0,0,GW,GH,0x0c0510,.8).setOrigin(0).setInteractive());
   ct.add(panel(s,GW/2-210,top,420,h,0x150a1c,.98));
@@ -1360,22 +1361,9 @@ function pauseMenu(s){
   const close=()=>{ct.destroy();s._pause=null;if(inCombat)s.time.paused=false};ct.close=close;
   let y=top+128;const add=b=>{ct.add(b);y+=ST;return b};
   add(button(s,GW/2,y,320,BH,'Weiter',close,{col:COL.pink}));
+  y+=20;add(mkSlider(s,y,'Lautstärke',10,1,()=>SFXVOL.v,v=>SFXVOL.set(v),'',true));y+=14;
   const snd=add(button(s,GW/2,y,320,BH,'',()=>{s.sound.mute=!s.sound.mute;try{localStorage.setItem('wwc_mute',s.sound.mute?'1':'0')}catch(e){}snd.label.setText(s.sound.mute?'Soundeffekte: aus':'Soundeffekte: an');CROWD.fade()},{col:0x3a2a5a,size:22}));
   snd.label.setText(s.sound.mute?'Soundeffekte: aus':'Soundeffekte: an');
-  // Regler: Lautstärke 0–10, Zufallskarten 0–100 %
-  const slider=(label,max,step,get,set,suf)=>{const c=s.add.container(GW/2,y),TW=190,X0=-52,bg=s.add.graphics(),fill=s.add.graphics();
-    const lab=T(s,-150,0,label,label.length>11?17:20,'#f6eefa',{title:true,oy:.5});
-    const val=T(s,X0+TW+30,0,'',20,'#ffc93c',{title:true,ox:.5,oy:.5});
-    const knob=s.add.circle(0,0,13,0xffc93c).setStrokeStyle(4,0x150a1c);
-    bg.fillStyle(0x0c0510).fillRoundedRect(X0,-7,TW,14,7);bg.lineStyle(2,0x5a3a6a).strokeRoundedRect(X0,-7,TW,14,7);
-    for(let i=0;i<=10;i++)bg.fillStyle(0x5a3a6a).fillRect(X0+i*TW/10-1,10,2,i%5?4:7);
-    const draw=()=>{const v=get();fill.clear();fill.fillStyle(COL.pink).fillRoundedRect(X0,-7,Math.max(14,TW*v/max),14,7);if(!v)fill.clear();knob.x=X0+TW*v/max;val.setText(v+(suf||''))};
-    const hit=s.add.zone(X0-16,-22,TW+32,44).setOrigin(0).setInteractive({useHandCursor:true,draggable:true});
-    const setX=px=>{const lx=px-(GW/2)-X0;const v=Math.round(Math.max(0,Math.min(1,lx/TW))*max/step)*step;if(v!==get()){set(v);draw();gsfx('click',.6)}};
-    hit.on('pointerdown',p=>setX(p.x));hit.on('drag',p=>setX(p.x));
-    c.add([lab,bg,fill,knob,val,hit]);draw();add(c)};
-  slider('Lautstärke',10,1,()=>SFXVOL.v,v=>SFXVOL.set(v));
-  slider('Zufallskarten',100,5,()=>EVCH.v,v=>EVCH.set(v),'%');
   const mus=add(button(s,GW/2,y,320,BH,'',()=>{MUSIC.toggle();if(!MUSIC.started){MUSIC.started=true;MUSIC.next()}mus.label.setText(MUSIC.muted?'Musik: aus':'Musik: an')},{col:0x3a2a5a,size:22}));
   mus.label.setText(MUSIC.muted?'Musik: aus':'Musik: an');
   const skip=add(button(s,GW/2,y,320,BH,'Nächster Song',()=>{MUSIC.started=true;MUSIC.next()},{col:0x3a2a5a,size:22}));
@@ -1390,9 +1378,21 @@ function pauseMenu(s){
       close();s.scene.start('Title');
     },{col:0x5a3a6a,size:22}));
   }
-  ct.add(T(s,GW/2,top+h-24,'Esc öffnet und schließt dieses Menü.',14,'#bba8c8',{ox:.5,oy:.5}));
+  ct.add(T(s,GW/2,top+h-24,'Version '+GAME_VERSION,14,'#bba8c8',{ox:.5,oy:.5}));
   sf0(ct);
 }
+// Regler (Optionen: Lautstärke, Debug: Zufallskarten)
+function mkSlider(s,y,label,max,step,get,set,suf,top){const c=s.add.container(GW/2,y),TW=top?240:190,X0=top?-135:-52,bg=s.add.graphics(),fill=s.add.graphics();
+    const lab=top?T(s,0,-26,label,20,'#f6eefa',{title:true,ox:.5,oy:.5}):T(s,-150,0,label,label.length>11?17:20,'#f6eefa',{title:true,oy:.5});
+    const val=T(s,X0+TW+30,0,'',20,'#ffc93c',{title:true,ox:.5,oy:.5});
+    const knob=s.add.circle(0,0,13,0xffc93c).setStrokeStyle(4,0x150a1c);
+    bg.fillStyle(0x0c0510).fillRoundedRect(X0,-7,TW,14,7);bg.lineStyle(2,0x5a3a6a).strokeRoundedRect(X0,-7,TW,14,7);
+    for(let i=0;i<=10;i++)bg.fillStyle(0x5a3a6a).fillRect(X0+i*TW/10-1,10,2,i%5?4:7);
+    const draw=()=>{const v=get();fill.clear();fill.fillStyle(COL.pink).fillRoundedRect(X0,-7,Math.max(14,TW*v/max),14,7);if(!v)fill.clear();knob.x=X0+TW*v/max;val.setText(v+(suf||''))};
+    const hit=s.add.zone(X0-16,-22,TW+32,44).setOrigin(0).setInteractive({useHandCursor:true,draggable:true});
+    const setX=px=>{const lx=px-(GW/2)-X0;const v=Math.round(Math.max(0,Math.min(1,lx/TW))*max/step)*step;if(v!==get()){set(v);draw();gsfx('click',.6)}};
+    hit.on('pointerdown',p=>setX(p.x));hit.on('drag',p=>setX(p.x));
+    c.add([lab,bg,fill,knob,val,hit]);draw();return c}
 // Debug-Menü (aus den Optionen erreichbar)
 // Vollbild-Knopf oben rechts, nur sichtbar, solange das Spiel nicht im Vollbild ist
 function fsBtn(s,x,y,parent){
@@ -1453,7 +1453,7 @@ function debugMenu(s){
   const close=()=>{ct.destroy();s._pause=null;if(inCombat)s.time.paused=false};ct.close=close;
   const inRun=s.scene.key!=='Title'&&!!RUN,onTitle=s.scene.key==='Title';
   const bossFight=inCombat&&s.kind==='boss'&&s.cbt&&!s.cbt.over;
-  const n=4+(inRun?2:0)+(bossFight?1:0),ST=Math.min(68,Math.floor((GH-200)/n)),BH=Math.min(56,ST-8),h=130+n*ST+20,top=GH/2-h/2;
+  const n=5+(inRun?2:0)+(bossFight?1:0),ST=Math.min(68,Math.floor((GH-200)/n)),BH=Math.min(56,ST-8),h=130+n*ST+20,top=GH/2-h/2;
   ct.add(s.add.rectangle(0,0,GW,GH,0x0c0510,.8).setOrigin(0).setInteractive());
   ct.add(panel(s,GW/2-210,top,420,h,0x150a1c,.98));
   ct.add(T(s,GW/2,top+52,'Debug',50,'#ffc93c',{title:true,ox:.5,oy:.5,stroke:'#ff2e88',sw:5}));
@@ -1461,6 +1461,7 @@ function debugMenu(s){
   const M=['raster','kacheln','karussell'],L={raster:'Raster',kacheln:'Kacheln',karussell:'Karussell'};
   const sel=add(button(s,GW/2,y,320,BH,'Auswahl: '+L[window.SEL_MODE||'kacheln'],()=>{const cur=window.SEL_MODE||'kacheln';window.SEL_MODE=M[(M.indexOf(cur)+1)%3];
     if(onTitle){close();s.scene.restart()}else sel.label.setText('Auswahl: '+L[window.SEL_MODE])},{col:0x2a4a6a,size:22}));
+  add(mkSlider(s,y,'Zufallskarten',100,5,()=>EVCH.v,v=>EVCH.set(v),'%'));
   if(inRun){
     add(button(s,GW/2,y,320,BH,'Test: LP auffüllen',()=>{
       RUN.hp=RUN.maxHp;if(s.cbt){s.cbt.p.hp=s.cbt.p.maxHp;s.cbt.fx.push({k:'heal',who:'p',n:0})}
@@ -1610,7 +1611,6 @@ class Title extends WS{
     button(this,GW-90,34,150,42,'Optionen',()=>pauseMenu(this),{col:0x5a3a6a,size:20});
     fsBtn(this,GW-190,34);
     button(this,GW-90,84,150,42,'Kartensammlung',()=>{if(!this._dlg)this.scene.start('Collection')},{col:0x3a2a5a,size:16});
-    button(this,GW-90,134,150,42,'Credits',()=>{if(!this._dlg)this.scene.start('Credits')},{col:0x3a2a5a,size:18});
     this.input.keyboard&&this.input.keyboard.on('keydown-ESC',()=>pauseMenu(this));
     MUSIC.start();
     if(!window.INTRO_SEEN){window.INTRO_SEEN=true;
