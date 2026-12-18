@@ -1353,7 +1353,7 @@ function pauseMenu(s){
   const ct=s.add.container(0,0).setDepth(6000);s._pause=ct;
   const inCombat=s.scene.key==='Combat';if(inCombat){s.time.paused=true}
   const onTitle=s.scene.key==='Title';
-  const items=8+(inRun?1:0)+(FS.can()?1:0),ST=Math.min(68,Math.floor((GH-204)/items)),BH=Math.min(56,ST-6),h=150+items*ST+34;
+  const items=7+(onTitle?1:0)+(inRun?1:0)+(FS.can()?1:0),ST=Math.min(68,Math.floor((GH-204)/items)),BH=Math.min(56,ST-6),h=150+items*ST+34;
   const top=GH/2-h/2;
   ct.add(s.add.rectangle(0,0,GW,GH,0x0c0510,.8).setOrigin(0).setInteractive());
   ct.add(panel(s,GW/2-210,top,420,h,0x150a1c,.98));
@@ -1370,7 +1370,7 @@ function pauseMenu(s){
   if(FS.can()){const fb=add(button(s,GW/2,y,320,BH,FS.on()?'Vollbild: an':'Vollbild: aus',()=>{const was=FS.on();window.FS_DECLINED=was;FS.toggle();setTimeout(()=>fb.label.setText(FS.on()?'Vollbild: an':'Vollbild: aus'),300)},{col:0x3a2a5a,size:22}))}
   const rb=add(button(s,GW/2,y,320,BH,RQ.label(),()=>{RQ.next();rb.label.setText(RQ.label())},{col:0x3a2a5a,size:22}));
   add(button(s,GW/2,y,320,BH,'Debug',()=>{close();debugMenu(s)},{col:0x4a4a5a,size:22}));
-  add(button(s,GW/2,y,320,BH,'Spielstand zurücksetzen',()=>{close();resetConfirm(s)},{col:0x8a2236,size:20}));
+  if(onTitle)add(button(s,GW/2,y,320,BH,'Spielstand zurücksetzen',()=>{close();resetConfirm(s)},{col:0x8a2236,size:20}));
   if(inRun){
     let armed=false;
     const quit=add(button(s,GW/2,y,320,BH,'Zum Titelbildschirm',()=>{
